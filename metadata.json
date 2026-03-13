@@ -1,0 +1,5 @@
+{
+  "name": "FlowLife",
+  "description": "An all-in-one life management platform combining habits, routines, analytics, AI coaching, gamification, and Ramazon features.",
+  "requestFramePermissions": ["geolocation"]
+}

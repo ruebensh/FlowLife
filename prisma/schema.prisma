@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  password      String?
+  phone         String?
+  avatar        String?
+  language      String   @default("uz")
+  theme         String   @default("dark")
+  isPremium     Boolean  @default(false)
+  fcmToken      String?
+  createdAt     DateTime @default(now())
+  habits        Habit[]
+  routines      Routine[]
+  journal       JournalEntry[]
+  xpProfile     XPProfile?
+}
+
+model Habit {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  category    String
+  icon        String?
+  color       String?
+  streak      Int      @default(0)
+  bestStreak  Int      @default(0)
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  completions HabitCompletion[]
+}
+
+model HabitCompletion {
+  id        String   @id @default(cuid())
+  habitId   String
+  date      DateTime
+  habit     Habit    @relation(fields: [habitId], references: [id])
+}
+
+model Routine {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  type        String   // morning, afternoon, evening
+  totalTime   Int      // minutes
+  tasks       RoutineTask[]
+  completions RoutineCompletion[]
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model RoutineTask {
+  id          String  @id @default(cuid())
+  routineId   String
+  name        String
+  duration    Int     // minutes
+  order       Int
+  routine     Routine @relation(fields: [routineId], references: [id])
+}
+
+model RoutineCompletion {
+  id         String   @id @default(cuid())
+  routineId  String
+  date       DateTime
+  routine    Routine  @relation(fields: [routineId], references: [id])
+}
+
+model JournalEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  content   String
+  mood      Int      // 1-5
+  date      DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model XPProfile {
+  id      String @id @default(cuid())
+  userId  String @unique
+  xp      Int    @default(0)
+  level   Int    @default(1)
+  badges  String // JSON string array of badge keys
+  user    User   @relation(fields: [userId], references: [id])
+}
